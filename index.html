@@ -568,11 +568,7 @@ function closeMailModal(){ $('mail-modal').classList.remove('open'); }
 
 let STATE = { customer: null, categories: [] };
 
-/* سعر الدولار: بيقرا القيمة الحالية من خانة المحرر، ولو فاضية بيرجع للافتراضي (CFG.defaultDollar) */
-function dollar(){
-  const v = ($('b-dollar') && $('b-dollar').value) || ($('inp-dollar') && $('inp-dollar').value) || '';
-  return String(v).trim() || CFG.defaultDollar;
-}
+function dollar(){ return $('b-dollar')?.value || $('inp-dollar')?.value || CFG.defaultDollar; }
 
 /* ─── حفظ استمراري: أي ريلود في الصفحة يرجعك لنفس المكان (نفس الصفحة/الكوتيشن/سكرول) ─── */
 const LS_STATE_KEY = 'ccApp_lastState_v1';
@@ -588,7 +584,7 @@ function persistState(){
       page: currentPageId(),
       customer: STATE.customer,
       categories: STATE.categories,
-      dollar: dollar(),
+      dollar: ($('b-dollar') && $('b-dollar').value) || CFG.defaultDollar,
       scrollY: window.scrollY
     };
     localStorage.setItem(LS_STATE_KEY, JSON.stringify(data));
@@ -1838,8 +1834,6 @@ const UI = {
     $('b-engineer').value = c.engineer || '';
     $('b-address').value  = c.address  || '';
     $('b-date').value     = STATE.customer.date;
-    /* عند فتح كوتيشن قديم: السعر الافتراضي الحالي بدل القيمة القديمة (تقدر تعدله بعدها عادي) */
-    $('b-dollar').value   = CFG.defaultDollar;
     loading('جاري تحميل الكوتيشن...');
     API.fetch('GET',{action:'getQuotation',name:c.name})
       .then(d=>{
@@ -1954,7 +1948,6 @@ function pdfFileName(){
 
 const PDF = {
   downloadAndPrint(){
-    persistState(); // نثبّت سعر الدولار الحالي قبل الطباعة عشان الريلود بعدها يرجّعه
     const html = buildPdfHtml(true, false);
 
     const parser = new DOMParser();
